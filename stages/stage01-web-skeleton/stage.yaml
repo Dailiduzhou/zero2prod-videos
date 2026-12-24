@@ -1,0 +1,9 @@
+stage: 1
+slug: stage01-web-skeleton
+title: 最小 Web 骨架与黑盒测试
+branch: stage-01-web-skeleton
+source_commit: 195b6dc9bb88415dc0921b9690ca9a4ed7744933
+source_doc: docs/stage-scripts/stage01-web-skeleton.md
+output: output/stage01-web-skeleton.mp4
+parts:
+- part1-stage01

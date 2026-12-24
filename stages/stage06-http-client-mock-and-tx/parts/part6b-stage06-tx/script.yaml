@@ -1,0 +1,122 @@
+spec: { width: 1920, height: 1080, fps: 60 }
+code: { file: ./code/subscriptions.rs, lang: rust }
+blocks:
+  confirm: { file: ./code/subscriptions_confirm.rs, lang: rust }
+
+style:
+  layout:
+    cardBox: [140, 13, 1140, 655]
+    cardX0: 200
+    cardFs: 22
+
+segments:
+  - id: s06b_01
+    text: "邮件发得出去了，但给存量表加非空 {status} 列不能一步到位"
+    say: "邮件发得出去了，但给存量表加非空 status 列不能一步到位"
+    duration: 4.8
+    scene: terminal
+    focus: { from: 1, to: 10 }
+    terminal:
+      lines:
+        - "# 渐进式零停机迁移（3 个独立 migration 文件）"
+        - "1. ALTER TABLE subscriptions ADD COLUMN status TEXT NULL;"
+        - "2. BEGIN; UPDATE subscriptions SET status='confirmed' WHERE status IS NULL; SET NOT NULL; COMMIT;"
+        - "3. CREATE TABLE subscription_tokens (subscription_token TEXT PRIMARY KEY, subscriber_id uuid REFERENCES subscriptions(id));"
+      reveal: [0.2, 0.9, 1.8, 2.7]
+      highlight: 3
+      highlightAt: 3.3
+
+  - id: s06b_02
+    text: "先加可空列兼容老容器，再事务回填并收紧 {NOT NULL}"
+    say: "先加可空列兼容老容器，再事务回填并收紧 NOT NULL"
+    duration: 4.6
+    focus: { from: 38, to: 43 }
+
+  - id: s06b_03
+    text: "再看注入参数：{base_url} 用 {ApplicationBaseUrl} Newtype 包装"
+    say: "再看注入参数：base_url 用 ApplicationBaseUrl Newtype 包装"
+    duration: 4.8
+    focus: { from: 38, to: 43 }
+    inline: "ApplicationBaseUrl"
+
+  - id: s06b_04
+    text: "因为 {actix-web} 按类型索引全局数据，裸 {String} 容易互相覆盖"
+    say: "因为 actix-web 按类型索引全局数据，裸 String 容易互相覆盖"
+    duration: 4.8
+    focus: { from: 41, to: 43 }
+
+  - id: s06b_05
+    text: "现在一次订阅要写两张表：订阅记录表和确认 Token 表"
+    duration: 4.4
+    focus: { from: 48, to: 64 }
+
+  - id: s06b_06
+    text: "如果写完第一张表时网络抖动，库里就会留下没 Token 的僵尸记录"
+    duration: 4.8
+    focus: { from: 49, to: 61 }
+
+  - id: s06b_07
+    text: "所以用 {pool.begin().await} 开启数据库事务，绑定两步写入"
+    say: "所以用 pool begin await 开启数据库事务，绑定两步写入"
+    duration: 4.6
+    focus: { from: 48, to: 51 }
+    inline: "pool.begin().await"
+
+  - id: s06b_08
+    text: "Rust 事务靠 {Drop} 实现 RAII：中途提前返回没提交就自动回滚"
+    say: "Rust 事务靠 Drop 实现 RAII：中途提前返回没提交就自动回滚"
+    duration: 5.0
+    focus: { from: 52, to: 61 }
+
+  - id: s06b_09
+    text: "两步都成功后才 {transaction.commit()}，彻底保证 ACID 原子性"
+    say: "两步都成功后才 transaction commit，彻底保证 ACID 原子性"
+    duration: 4.8
+    focus: { from: 62, to: 64 }
+    inline: "transaction.commit().await"
+
+  - id: s06b_10
+    text: "特别注意：是先提交事务，再调用 {send_confirmation_email}"
+    say: "特别注意：是先提交事务，再调用 send_confirmation_email"
+    duration: 4.6
+    focus: { from: 65, to: 75 }
+    inline: "send_confirmation_email"
+
+  - id: s06b_11
+    text: "绝不能把慢速外部 HTTP 请求包进数据库事务，否则会锁死连接池"
+    say: "绝不能把慢速外部 HTTP 请求包进数据库事务，否则会锁死连接池"
+    duration: 5.0
+    focus: { from: 65, to: 75 }
+
+  - id: s06b_12
+    text: "往下看底层写入：入参从连接池换成 {&mut Transaction}"
+    say: "往下看底层写入：入参从连接池换成可变 Transaction 引用"
+    duration: 4.6
+    focus: { from: 118, to: 135 }
+    inline: "Transaction<'_, Postgres>"
+
+  - id: s06b_13
+    text: "初始状态写死为 {pending_confirmation}，等用户点链接再转正"
+    say: "初始状态写死为 pending_confirmation，等用户点链接再转正"
+    duration: 4.6
+    focus: { from: 123, to: 134 }
+    inline: "'pending_confirmation'"
+
+  - id: s06b_14
+    text: "切到确认端点 {confirm}：收到查询参数后先按 Token 反查用户"
+    say: "切到确认端点 confirm：收到查询参数后先按 Token 反查用户"
+    duration: 4.8
+    scene: card
+    card: { block: confirm, focus: { from: 14, to: 28 } }
+
+  - id: s06b_15
+    text: "查不到直接回 {401}，查到就把状态更新为 {confirmed}"
+    duration: 4.4
+    scene: card
+    card: { block: confirm, focus: { from: 19, to: 40 } }
+
+  - id: s06b_16
+    text: "但你看满屏重复的 {is_err()} 返回 500，根因全吞了——下阶段彻底治理"
+    say: "但你看满屏重复的 is_err 返回 500，根因全吞了，下阶段彻底治理"
+    duration: 5.2
+    focus: { from: 49, to: 76 }

@@ -1,0 +1,14 @@
+[project]
+name = "zero2prod-videos"
+version = "0.1.0"
+description = "Zero To Production In Rust 分 Stage 代码讲解视频项目"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "pyyaml>=6.0",
+]
+
+[project.scripts]
+zv = "zero2prod_videos.cli:main"
+
+[tool.uv]
+package = true

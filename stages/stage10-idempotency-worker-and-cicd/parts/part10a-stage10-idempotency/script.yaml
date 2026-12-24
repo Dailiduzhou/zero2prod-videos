@@ -1,0 +1,170 @@
+spec: { width: 1920, height: 1080, fps: 60 }
+code: { file: ./code/persistence.rs, lang: rust }
+blocks:
+  post: { file: ./code/newsletter_post.rs, lang: rust }
+
+style:
+  layout:
+    cardBox: [140, 13, 1140, 655]
+    cardX0: 200
+    cardFs: 22
+
+segments:
+  - id: s10a_01
+    text: "终章 Stage 10 放慢节奏，讲透分布式后端最经典的两套保命架构"
+    duration: 4.8
+    focus: { from: 1, to: 9 }
+
+  - id: s10a_02
+    text: "先看第一个难题：作者手抖双击发布，或网络超时触发浏览器重试"
+    duration: 4.8
+    focus: { from: 99, to: 105 }
+
+  - id: s10a_03
+    text: "如果不做幂等，全体订阅者瞬间就会收到两封一模一样的邮件"
+    duration: 4.6
+    focus: { from: 99, to: 105 }
+
+  - id: s10a_04
+    text: "前端渲染表单时附带随机 UUID 作为 {idempotency_key}，用来识别同一次意图"
+    say: "前端渲染表单时附带随机 UUID 作为 idempotency_key，用来识别同一次意图"
+    duration: 5.2
+    focus: { from: 106, to: 114 }
+
+  - id: s10a_05
+    text: "但最坑的是高并发竞态：两个带相同 Key 的请求在「同一毫秒」到达"
+    duration: 5.0
+    focus: { from: 106, to: 115 }
+
+  - id: s10a_06
+    text: "如果写朴素的「先 SELECT 查有没有，没有再 INSERT」，两个请求都会查到空"
+    say: "如果写朴素的先 SELECT 查有没有，没有再 INSERT，两个请求都会查到空"
+    duration: 5.2
+    focus: { from: 115, to: 128 }
+
+  - id: s10a_07
+    text: "于是两边同时放行，防线被并发瞬间击穿，照样发出去两遍邮件"
+    duration: 4.8
+    focus: { from: 115, to: 128 }
+
+  - id: s10a_08
+    text: "正确解法看 {try_processing}：一进来先开事务，把并发裁决权交给数据库"
+    say: "正确解法看 try_processing：一进来先开事务，把并发裁决权交给数据库"
+    duration: 5.2
+    focus: { from: 110, to: 116 }
+
+  - id: s10a_09
+    text: "直接向幂等表执行 {INSERT ... ON CONFLICT DO NOTHING} 原子抢占主键"
+    say: "直接向幂等表执行 INSERT ON CONFLICT DO NOTHING 原子抢占主键"
+    duration: 5.2
+    focus: { from: 116, to: 128 }
+    inline: "ON CONFLICT DO NOTHING"
+
+  - id: s10a_10
+    text: "先抢到的请求拿到写锁，{rows_affected()} 等于 1，带着事务继续执行业务"
+    say: "先抢到的请求拿到写锁，rows_affected 等于 1，带着事务继续执行业务"
+    duration: 5.2
+    focus: { from: 129, to: 132 }
+    inline: "rows_affected()"
+
+  - id: s10a_11
+    text: "同一毫秒到达的第二个请求不会报错，而是被 PostgreSQL 主键行锁稳稳挂起"
+    say: "同一毫秒到达的第二个请求不会报错，而是被 PostgreSQL 主键行锁稳稳挂起"
+    duration: 5.4
+    focus: { from: 100, to: 104 }
+    inline: "StartProcessing"
+
+  - id: s10a_12
+    text: "直到胜出者把最终响应快照写完并 {commit}，第二个请求才被唤醒"
+    say: "直到胜出者把最终响应快照写完并 commit，第二个请求才被唤醒"
+    duration: 5.0
+    focus: { from: 132, to: 137 }
+
+  - id: s10a_13
+    text: "它醒来看到冲突被忽略、影响行数为 0，立刻去查库取出已保存的响应"
+    duration: 5.2
+    focus: { from: 132, to: 137 }
+
+  - id: s10a_14
+    text: "顺着看 {get_saved_response}：把存库的状态码、响应头和正文原样拼回重放"
+    say: "顺着看 get_saved_response：把存库的状态码、响应头和正文原样拼回重放"
+    duration: 5.2
+    focus: { from: 19, to: 50 }
+
+  - id: s10a_15
+    text: "为了存任意多个 HTTP 头，用 {sqlx::Type} 映射了 PostgreSQL 自定义复合类型"
+    say: "为了存任意多个 HTTP 头，用 sqlx Type 映射了 PostgreSQL 自定义复合类型"
+    duration: 5.2
+    focus: { from: 10, to: 16 }
+    inline: "sqlx::Type"
+
+  - id: s10a_16
+    text: "而胜出者收尾时调 {save_response}：先拆开 {HttpResponse} 的头部和字节体"
+    say: "而胜出者收尾时调 save_response：先拆开 HttpResponse 的头部和字节体"
+    duration: 5.2
+    focus: { from: 54, to: 71 }
+    inline: "Transaction<'static, Postgres>"
+
+  - id: s10a_17
+    text: "再在同一个事务里 {UPDATE} 回填快照并最终 {commit}，绝不留半成品中间态"
+    say: "再在同一个事务里 UPDATE 回填快照并最终 commit，绝不留半成品中间态"
+    duration: 5.2
+    focus: { from: 74, to: 96 }
+    inline: "transaction.commit().await?"
+
+  - id: s10a_18
+    text: "接着切到 {POST /admin/newsletters}，看「事务型发件箱」如何接棒"
+    say: "接着切到 POST admin newsletters，看事务型发件箱如何接棒"
+    duration: 4.8
+    scene: card
+    card: { block: post, focus: { from: 46, to: 58 } }
+
+  - id: s10a_19
+    text: "为什么不写完库再发 Kafka？因为如果写库成功、发队列前进程崩了就丢消息"
+    say: "为什么不写完库再发 Kafka？因为如果写库成功、发队列前进程崩了就丢消息"
+    duration: 5.4
+    scene: card
+    card: { block: post, focus: { from: 59, to: 67 } }
+
+  - id: s10a_20
+    text: "事务型发件箱的做法极稳：抢到事务后，先把期刊正文写进 {newsletter_issues}"
+    say: "事务型发件箱的做法极稳：抢到事务后，先把期刊正文写进 newsletter_issues"
+    duration: 5.2
+    scene: card
+    card: { block: post, focus: { from: 59, to: 64 } }
+
+  - id: s10a_21
+    text: "紧接着用一条 {INSERT ... SELECT}，把所有已确认订阅者批量插进发件队列表"
+    say: "紧接着用一条 INSERT SELECT，把所有已确认订阅者批量插进发件队列表"
+    duration: 5.2
+    scene: card
+    card: { block: post, focus: { from: 64, to: 67 } }
+
+  - id: s10a_22
+    text: "幂等占位、写期刊、写发件队列、存响应快照，四步锁死在同一事务里原子提交"
+    duration: 5.4
+    scene: card
+    card: { block: post, focus: { from: 59, to: 73 } }
+
+  - id: s10a_23
+    text: "HTTP 接口不用等邮件发完，毫秒级返回 {303}，彻底告别超时与双写不一致"
+    say: "HTTP 接口不用等邮件发完，毫秒级返回 303，彻底告别超时与双写不一致"
+    duration: 5.2
+    scene: card
+    card: { block: post, focus: { from: 68, to: 73 } }
+
+  - id: s10a_24
+    text: "看并发测试：用 {tokio::join!} 同毫秒连发两枪，行锁护航最终只发 1 封邮件"
+    say: "看并发测试：用 tokio join 同毫秒连发两枪，行锁护航最终只发 1 封邮件"
+    duration: 5.4
+    scene: terminal
+    focus: { from: 110, to: 138 }
+    terminal:
+      lines:
+        - "$ cargo test concurrent_form_submission_is_handled_gracefully"
+        - "  tokio::join!(app.post_publish_newsletter(&body), app.post_publish_newsletter(&body))"
+        - "  Mock /email expect(1) satisfied — 两个响应一致，仅投递 1 封邮件"
+        - "test newsletter::concurrent_form_submission_is_handled_gracefully ... ok"
+      reveal: [0.2, 1.0, 2.0, 2.9]
+      highlight: 3
+      highlightAt: 3.5

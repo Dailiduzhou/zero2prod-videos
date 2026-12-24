@@ -1,0 +1,10 @@
+stage: 7
+slug: stage07-error-handling
+title: '`thiserror` + `anyhow` 错误链与初版群发接口'
+branch: stage-07-error-handling
+source_commit: 961423d2b4d9f22ec1521f9957edfa84dadc0b52
+source_doc: docs/stage-scripts/stage07-error-handling.md
+output: output/stage07-error-handling.mp4
+parts:
+- part7a-stage07-errors
+- part7b-stage07-newsletter

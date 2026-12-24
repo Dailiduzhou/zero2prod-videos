@@ -1,0 +1,10 @@
+stage: 10
+slug: stage10-idempotency-worker-and-cicd
+title: 幂等状态机、事务型发件箱与 `FOR UPDATE SKIP LOCKED` 后台 Worker
+branch: stage-10-idempotency-worker-and-cicd
+source_commit: 723e9d410fe73e8fa60475e077b04e2aca319807
+source_doc: docs/stage-scripts/stage10-idempotency-worker-and-cicd.md
+output: output/stage10-idempotency-worker-and-cicd.mp4
+parts:
+- part10a-stage10-idempotency
+- part10b-stage10-worker

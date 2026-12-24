@@ -1,0 +1,9 @@
+stage: 5
+slug: stage05-domain-and-property-testing
+title: 强类型边界（Parse, don't validate）与属性测试
+branch: stage-05-domain-and-property-testing
+source_commit: 76049b508806224c439acbe48cb623bc399d13b6
+source_doc: docs/stage-scripts/stage05-domain-and-property-testing.md
+output: output/stage05-domain-and-property-testing.mp4
+parts:
+- part5-stage05

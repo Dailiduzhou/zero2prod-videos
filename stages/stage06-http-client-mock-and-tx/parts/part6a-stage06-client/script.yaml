@@ -1,0 +1,151 @@
+spec: { width: 1920, height: 1080, fps: 60 }
+code: { file: ./code/email_client.rs, lang: rust }
+
+segments:
+  - id: s06a_01
+    text: "第六阶段是第一个重难点：把订阅升级为双重确认闭环"
+    duration: 4.4
+    focus: { from: 1, to: 9 }
+
+  - id: s06a_02
+    text: "否则恶意脚本能拿别人邮箱刷接口，把你的域名送进黑名单"
+    duration: 4.6
+    focus: { from: 10, to: 16 }
+
+  - id: s06a_03
+    text: "先看外部邮件客户端 {EmailClient}，直接对照 Go 的 {http.Client}"
+    say: "先看外部邮件客户端 EmailClient，直接对照 Go 的 http Client"
+    duration: 4.8
+    focus: { from: 11, to: 16 }
+    inline: "http_client: Client"
+
+  - id: s06a_04
+    text: "第一，跟 Go 复用同一个 {http.Client} 共享 {Transport} 连接池一样"
+    say: "第一，跟 Go 复用同一个 http Client 共享 Transport 连接池一样"
+    duration: 4.8
+    focus: { from: 11, to: 16 }
+
+  - id: s06a_05
+    text: "这里把 {reqwest::Client} 放进结构体长期持有，避免高并发耗尽端口"
+    say: "这里把 reqwest Client 放进结构体长期持有，避免高并发耗尽端口"
+    duration: 4.8
+    focus: { from: 11, to: 16 }
+
+  - id: s06a_06
+    text: "第二，Go 的 {http.DefaultClient} 和 {reqwest::Client::new()} 默认都没超时"
+    say: "第二，Go 的 http DefaultClient 和 reqwest Client new 默认都没超时"
+    duration: 5.2
+    focus: { from: 20, to: 33 }
+    inline: ".timeout(timeout)"
+
+  - id: s06a_07
+    text: "所以构造时必须像 Go 显式配 {Timeout} 一样强制传入 {timeout}"
+    say: "所以构造时必须像 Go 显式配 Timeout 一样强制传入 timeout"
+    duration: 4.8
+    focus: { from: 26, to: 26 }
+
+  - id: s06a_08
+    text: "第三也是最隐蔽的坑：上游回 {500}，Go 的 {client.Do} 和 Rust 的 {send} 都不报错"
+    say: "第三也是最隐蔽的坑：上游回 500，Go 的 client Do 和 Rust 的 send 都不报错"
+    duration: 5.4
+    focus: { from: 51, to: 62 }
+    inline: ".error_for_status()?"
+
+  - id: s06a_09
+    text: "Go 要手动判 {resp.StatusCode >= 400}，Rust 则必须补上 {error_for_status()?}"
+    say: "Go 要手动判 StatusCode 大于等于 400，Rust 则必须补上 error_for_status"
+    duration: 5.2
+    scene: terminal
+    focus: { from: 58, to: 62 }
+    terminal:
+      lines:
+        - "// Go http.Client vs Rust reqwest 三大生产共识："
+        - "1. 复用客户端连接池: &http.Client{}          <-> struct EmailClient { http_client: Client }"
+        - "2. 必须显式设超时:     Timeout: 10*time.Second <-> Client::builder().timeout(timeout)"
+        - "3. 显式检查状态码:     if resp.StatusCode>=400 <-> .send().await?.error_for_status()?"
+      reveal: [0.2, 1.0, 2.0, 3.0]
+      highlight: 4
+      highlightAt: 3.6
+
+  - id: s06a_10
+    text: "接下来放慢节奏，逐行拆解这个请求体 {SendEmailRequest<'a>}"
+    say: "接下来放慢节奏，逐行拆解这个请求体 SendEmailRequest 生命周期 a"
+    duration: 4.8
+    focus: { from: 66, to: 75 }
+    inline: "SendEmailRequest<'a>"
+
+  - id: s06a_11
+    text: "{#[derive(Serialize)]} 负责在编译期生成高效的 JSON 序列化代码"
+    say: "derive Serialize 负责在编译期生成高效的 JSON 序列化代码"
+    duration: 4.6
+    focus: { from: 67, to: 68 }
+
+  - id: s06a_12
+    text: "{rename_all = \"PascalCase\"} 自动把蛇形 {html_body} 转成网关要求的 {HtmlBody}"
+    say: "rename_all PascalCase 自动把蛇形 html_body 转成网关要求的 HtmlBody"
+    duration: 5.2
+    focus: { from: 68, to: 74 }
+
+  - id: s06a_13
+    text: "最巧妙的是五个字段全用 {&'a str} 借用切片，而不是拥有的 {String}"
+    say: "最巧妙的是五个字段全用引用切片 str，而不是拥有的 String"
+    duration: 5.0
+    focus: { from: 69, to: 75 }
+
+  - id: s06a_14
+    text: "发信时它只是序列化一瞬间的临时壳，不需要把正文和邮箱全部堆拷贝一遍"
+    duration: 5.0
+    focus: { from: 44, to: 57 }
+
+  - id: s06a_15
+    text: "生命周期 {'a} 向编译器保证：这个临时壳活得绝不会比借用的原始字符串更久"
+    say: "生命周期 a 向编译器保证：这个临时壳活得绝不会比借用的原始字符串更久"
+    duration: 5.2
+    focus: { from: 69, to: 75 }
+
+  - id: s06a_16
+    text: "再看如何测试外部 API：引入 {wiremock} 在本地随机端口起假服务器"
+    say: "再看如何测试外部 API：引入 wiremock 在本地随机端口起假服务器"
+    duration: 4.8
+    focus: { from: 90, to: 105 }
+    inline: "wiremock::Match"
+
+  - id: s06a_17
+    text: "自定义匹配器只验 5 个 {PascalCase} 键存在，不把测试和具体文案绑死"
+    say: "自定义匹配器只验 5 个 PascalCase 键存在，不把测试和具体文案绑死"
+    duration: 4.8
+    focus: { from: 94, to: 103 }
+
+  - id: s06a_18
+    text: "测试把超时设成 {200ms}，挂上 Token 头、路径与请求体契约断言"
+    say: "测试把超时设成 200 毫秒，挂上 Token 头、路径与请求体契约断言"
+    duration: 4.8
+    focus: { from: 119, to: 148 }
+
+  - id: s06a_19
+    text: "再分别模拟 {200} 成功与 {500} 失败，验证 {error_for_status} 生效"
+    say: "再分别模拟 200 成功与 500 失败，验证 error_for_status 生效"
+    duration: 4.8
+    focus: { from: 168, to: 184 }
+
+  - id: s06a_20
+    text: "最后用 {set_delay} 模拟下游卡顿 3 分钟，验证客户端 200ms 果断超时"
+    say: "最后用 set_delay 模拟下游卡顿 3 分钟，验证客户端 200 毫秒果断超时"
+    duration: 5.0
+    focus: { from: 186, to: 203 }
+    inline: ".set_delay"
+
+  - id: s06a_21
+    text: "四类外部网络场景无外网毫秒级全覆盖，客户端彻底稳了"
+    duration: 4.6
+    scene: terminal
+    focus: { from: 186, to: 203 }
+    terminal:
+      lines:
+        - "$ cargo test --lib email_client"
+        - "test email_client::tests::send_email_sends_the_expected_request ... ok"
+        - "test email_client::tests::send_email_fails_if_the_server_returns_500 ... ok"
+        - "test email_client::tests::send_email_times_out_if_the_server_takes_too_long ... ok"
+      reveal: [0.2, 0.9, 1.6, 2.3]
+      highlight: 4
+      highlightAt: 2.9

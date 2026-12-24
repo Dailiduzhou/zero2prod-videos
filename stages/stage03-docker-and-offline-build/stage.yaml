@@ -1,0 +1,9 @@
+stage: 3
+slug: stage03-docker-and-offline-build
+title: '`Secret` 防呆、12-Factor 配置与 Docker 分层缓存'
+branch: stage-03-docker-and-offline-build
+source_commit: 7bf6351cdd7c49b5f4f37b5203b59f6a36637925
+source_doc: docs/stage-scripts/stage03-docker-and-offline-build.md
+output: output/stage03-docker-and-offline-build.mp4
+parts:
+- part3-stage03

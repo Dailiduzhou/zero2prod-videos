@@ -1,0 +1,9 @@
+stage: 2
+slug: stage02-db-and-config
+title: 表单解析（对照 Gin）、编译期 SQL 校验与测试隔离
+branch: stage-02-db-and-config
+source_commit: 9d6e7194f6d2e96ec5af7eea278cda1d52991b28
+source_doc: docs/stage-scripts/stage02-db-and-config.md
+output: output/stage02-db-and-config.mp4
+parts:
+- part2-stage02

@@ -1,0 +1,9 @@
+stage: 8
+slug: stage08-password-and-basic-auth
+title: 时序攻击、Argon2id/PHC 密码学与阻塞隔离
+branch: stage-08-password-and-basic-auth
+source_commit: 02d18442c88507aae580cf8320179e6e0043d2eb
+source_doc: docs/stage-scripts/stage08-password-and-basic-auth.md
+output: output/stage08-password-and-basic-auth.mp4
+parts:
+- part8-stage08-auth

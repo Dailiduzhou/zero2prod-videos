@@ -1,0 +1,9 @@
+stage: 4
+slug: stage04-telemetry-and-logging
+title: '`tracing` 结构化链路日志与泛型 `sink` 注入'
+branch: stage-04-telemetry-and-logging
+source_commit: cc18dfd506682aa69a61c9fcc9fe106e734a5002
+source_doc: docs/stage-scripts/stage04-telemetry-and-logging.md
+output: output/stage04-telemetry-and-logging.mp4
+parts:
+- part4-stage04

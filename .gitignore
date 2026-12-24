@@ -1,0 +1,24 @@
+# uv / Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Node / bun
+node_modules/
+
+# code-video-master generated artifacts
+stages/**/build/
+stages/**/out.mp4
+stages/**/out_audio.mp4
+
+# generated audio cache
+*.wav
+
+# final deliverables
+output/
+
+# macOS / editor
+.DS_Store

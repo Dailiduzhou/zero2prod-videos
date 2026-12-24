@@ -1,0 +1,153 @@
+spec: { width: 1920, height: 1080, fps: 60 }
+code: { file: ./code/issue_delivery_worker.rs, lang: rust }
+blocks:
+  entry: { file: ./code/main.rs, lang: rust }
+
+style:
+  layout:
+    cardBox: [140, 13, 1140, 655]
+    cardX0: 200
+    cardFs: 22
+
+segments:
+  - id: s10b_01
+    text: "任务已经原子写进发件箱表，最后来看常驻后台 Worker 怎么把信稳稳发出去"
+    duration: 5.0
+    focus: { from: 1, to: 6 }
+
+  - id: s10b_02
+    text: "把发信挪到后台异步循环，哪怕下游 Postmark 抖动，也不会卡死用户界面"
+    say: "把发信挪到后台异步循环，哪怕下游 Postmark 抖动，也不会卡死用户界面"
+    duration: 5.0
+    focus: { from: 15, to: 20 }
+
+  - id: s10b_03
+    text: "先看主循环 {worker_loop}：每轮调一次 {try_execute_task}，按结果决定节奏"
+    say: "先看主循环 worker_loop：每轮调一次 try_execute_task，按结果决定节奏"
+    duration: 5.0
+    focus: { from: 22, to: 34 }
+
+  - id: s10b_04
+    text: "队列为空就休眠 10 秒省数据库资源，遇到瞬时故障睡 1 秒后再试"
+    duration: 5.0
+    focus: { from: 25, to: 30 }
+    inline: "Duration::from_secs(10)"
+
+  - id: s10b_05
+    text: "只要刚完成一条任务就立刻接下一条，零空转把积压队列迅速清空"
+    duration: 4.8
+    focus: { from: 31, to: 33 }
+
+  - id: s10b_06
+    text: "进入单次执行 {try_execute_task}：先尝试出队，没任务直接回 {EmptyQueue}"
+    say: "进入单次执行 try_execute_task：先尝试出队，没任务直接回 EmptyQueue"
+    duration: 5.0
+    focus: { from: 51, to: 58 }
+    inline: "ExecutionOutcome::EmptyQueue"
+
+  - id: s10b_07
+    text: "拿到任务立刻把期刊 ID 和目标邮箱录进 Span，每封邮件都有独立追踪链路"
+    say: "拿到任务立刻把期刊 ID 和目标邮箱录进 Span，每封邮件都有独立追踪链路"
+    duration: 5.2
+    focus: { from: 59, to: 62 }
+
+  - id: s10b_08
+    text: "接下来慢下来看全篇最硬核的一条 SQL：多副本部署时怎么防止抢重？"
+    say: "接下来慢下来看全篇最硬核的一条 SQL：多副本部署时怎么防止抢重？"
+    duration: 5.0
+    focus: { from: 97, to: 112 }
+
+  - id: s10b_09
+    text: "假设线上跑了三个应用副本，三个 Worker 同时去捞 {issue_delivery_queue}"
+    say: "假设线上跑了三个应用副本，三个 Worker 同时去捞 issue_delivery_queue"
+    duration: 5.0
+    focus: { from: 100, to: 112 }
+
+  - id: s10b_10
+    text: "靠 PostgreSQL 的并发队列利器：{FOR UPDATE SKIP LOCKED LIMIT 1}"
+    say: "靠 PostgreSQL 的并发队列利器：FOR UPDATE SKIP LOCKED LIMIT 1"
+    duration: 5.0
+    focus: { from: 101, to: 112 }
+    inline: "SKIP LOCKED"
+
+  - id: s10b_11
+    text: "{FOR UPDATE} 给领到的第一行加上行级排他锁，不让别人动它"
+    say: "FOR UPDATE 给领到的第一行加上行级排他锁，不让别人动它"
+    duration: 4.8
+    focus: { from: 105, to: 109 }
+
+  - id: s10b_12
+    text: "关键在 {SKIP LOCKED}：其他 Worker 看到这行被锁了，直接跳过领下一行"
+    say: "关键在 SKIP LOCKED：其他 Worker 看到这行被锁了，直接跳过领下一行"
+    duration: 5.2
+    focus: { from: 105, to: 109 }
+
+  - id: s10b_13
+    text: "于是三个副本各领各的，既绝不重复发给同一个人，也不会互相锁死干等"
+    duration: 5.0
+    focus: { from: 114, to: 123 }
+
+  - id: s10b_14
+    text: "注意这里没有立刻提交，而是把打开的 {transaction} 连同任务一起返回"
+    say: "注意这里没有立刻提交，而是把打开的 transaction 连同任务一起返回"
+    duration: 5.0
+    focus: { from: 114, to: 120 }
+
+  - id: s10b_15
+    text: "等外层把邮件真正发完，才调 {delete_task} 在同一个事务里删行并 {commit}"
+    say: "等外层把邮件真正发完，才调 delete_task 在同一个事务里删行并 commit"
+    duration: 5.2
+    focus: { from: 126, to: 145 }
+    inline: "transaction.commit().await?"
+
+  - id: s10b_16
+    text: "想一想容错效果：如果发信中途进程 OOM 崩了，事务没提交就会自动回滚"
+    say: "想一想容错效果：如果发信中途进程 OOM 崩了，事务没提交就会自动回滚"
+    duration: 5.2
+    focus: { from: 63, to: 91 }
+
+  - id: s10b_17
+    text: "行锁瞬间释放，其他存活的 Worker 立刻接手重发，天然达成「至少一次」投递"
+    duration: 5.4
+    focus: { from: 63, to: 91 }
+
+  - id: s10b_18
+    text: "最后切到 {main.rs}：用 {tokio::spawn} 把 API 服务和后台 Worker 同时拉起"
+    say: "最后切到 main.rs：用 tokio spawn 把 API 服务和后台 Worker 同时拉起"
+    duration: 5.0
+    scene: card
+    card: { block: entry, focus: { from: 10, to: 20 } }
+
+  - id: s10b_19
+    text: "再用 {tokio::select!} 互为监控：任意一方异常退出就记错并结束进程"
+    say: "再用 tokio select 互为监控：任意一方异常退出就记错并结束进程"
+    duration: 5.0
+    scene: card
+    card: { block: entry, focus: { from: 20, to: 25 } }
+
+  - id: s10b_20
+    text: "不留「Web 活着但 Worker 早死了」的半残进程，直接交由容器编排器重启"
+    duration: 5.2
+    scene: card
+    card: { block: entry, focus: { from: 29, to: 48 } }
+
+  - id: s10b_21
+    text: "至此十个阶段全线收口：42 个测试全绿，CI 补齐覆盖率与供应链安全审计"
+    say: "至此十个阶段全线收口：42 个测试全绿，CI 补齐覆盖率与供应链安全审计"
+    duration: 5.2
+    scene: terminal
+    focus: { from: 15, to: 34 }
+    terminal:
+      lines:
+        - "$ cargo test && cargo deny check advisories bans sources"
+        - "test result: ok. 16 unit/property/mock + 26 e2e integration tests passed"
+        - "advisories ok, bans ok, sources ok (cargo-llvm-cov + GHCR CD ready)"
+      reveal: [0.2, 1.1, 2.2]
+      highlight: 2
+      highlightAt: 2.9
+
+  - id: s10b_22
+    text: "欢迎克隆 {Dailiduzhou/zero2prod}，跟着十个分支亲手跑通每一关"
+    say: "欢迎克隆 Dailiduzhou zero2prod，跟着十个分支亲手跑通每一关"
+    duration: 4.8
+    focus: { from: 1, to: 6 }

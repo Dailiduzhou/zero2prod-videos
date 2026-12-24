@@ -1,0 +1,143 @@
+spec: { width: 1920, height: 1080, fps: 60 }
+code: { file: ./code/subscriptions.rs, lang: rust }
+blocks:
+  sub_test: { file: ./code/subscriptions_test.rs, lang: rust }
+
+style:
+  layout:
+    cardBox: [140, 13, 1140, 655]
+    cardX0: 200
+    cardFs: 22
+
+segments:
+  - id: s07a_01
+    text: "第七阶段是另一大重难点：搭建生产级 Rust 错误处理体系"
+    duration: 4.6
+    focus: { from: 31, to: 42 }
+
+  - id: s07a_02
+    text: "错误有两类受众：客户端要安全状态码，运维排障要完整根因链"
+    duration: 4.8
+    focus: { from: 31, to: 35 }
+
+  - id: s07a_03
+    text: "先用 {thiserror} 定义强类型错误枚举，决定不同分支怎么处理"
+    say: "先用 thiserror 定义强类型错误枚举，决定不同分支怎么处理"
+    duration: 4.8
+    focus: { from: 35, to: 42 }
+    inline: "thiserror::Error"
+
+  - id: s07a_04
+    text: "{ValidationError} 对应输入不合法，而未知系统故障统一装进 {anyhow}"
+    say: "ValidationError 对应输入不合法，而未知系统故障统一装进 anyhow"
+    duration: 5.0
+    focus: { from: 37, to: 42 }
+    inline: "#[error(transparent)]"
+
+  - id: s07a_05
+    text: "{transparent} 直接透传底层文案，同时完整保留整条错误原因链"
+    say: "transparent 直接透传底层文案，同时完整保留整条错误原因链"
+    duration: 4.8
+    focus: { from: 39, to: 42 }
+
+  - id: s07a_06
+    text: "再覆写 {Debug}，把日志输出统一交给 {error_chain_fmt}"
+    say: "再覆写 Debug，把日志输出统一交给 error_chain_fmt"
+    duration: 4.6
+    focus: { from: 44, to: 49 }
+    inline: "error_chain_fmt(self, f)"
+
+  - id: s07a_07
+    text: "并实现 {ResponseError}，在编译期用 {match} 精确映射 {400} 和 {500}"
+    say: "并实现 ResponseError，在编译期用 match 精确映射 400 和 500"
+    duration: 4.8
+    focus: { from: 51, to: 58 }
+    inline: "ResponseError"
+
+  - id: s07a_08
+    text: "效果立竿见影：路由签名升级为 {Result<HttpResponse, SubscribeError>}"
+    say: "效果立竿见影：路由签名升级为 Result HttpResponse SubscribeError"
+    duration: 5.0
+    focus: { from: 69, to: 75 }
+    inline: "Result<HttpResponse, SubscribeError>"
+
+  - id: s07a_09
+    text: "原来满屏的 {if is_err()} 全消失了，主干逻辑一路 {?} 写到底"
+    say: "原来满屏的 if is_err 全消失了，主干逻辑一路问号写到底"
+    duration: 4.8
+    focus:
+      - { at: 0.0, from: 75, to: 82 }
+      - { at: 1.4, from: 75, to: 99 }
+
+  - id: s07a_10
+    text: "每一步用 {.context()} 附加上下文，类似 Go 的 {fmt.Errorf %w}"
+    say: "每一步用 dot context 附加上下文，类似 Go 的 fmt Errorf 包装"
+    duration: 5.0
+    focus: { from: 76, to: 90 }
+    inline: ".context("
+
+  - id: s07a_11
+    text: "往下滑动揭秘底层：{thiserror} 并没有施展什么黑魔法"
+    say: "往下滑动揭秘底层：thiserror 并没有施展什么黑魔法"
+    duration: 4.4
+    focus: { from: 180, to: 187 }
+
+  - id: s07a_12
+    text: "这里特意手写了 {StoreTokenError}，实现 {Error::source()}"
+    say: "这里特意手写了 StoreTokenError，实现 Error source"
+    duration: 4.6
+    focus: { from: 181, to: 187 }
+    inline: "fn source(&self)"
+
+  - id: s07a_13
+    text: "返回 {Some(&self.0)}，把底层 {sqlx::Error} 挂成它的上一级原因"
+    say: "返回 Some self dot 0，把底层 sqlx Error 挂成它的上一级原因"
+    duration: 4.8
+    focus: { from: 183, to: 202 }
+
+  - id: s07a_14
+    text: "再看 {error_chain_fmt}：不过是一个顺着 {source()} 爬链表的循环"
+    say: "再看 error_chain_fmt：不过是一个顺着 source 爬链表的循环"
+    duration: 4.8
+    focus: { from: 205, to: 216 }
+    inline: "while let Some(cause) = current"
+
+  - id: s07a_15
+    text: "逐层打印 {Caused by:}，把业务语境和数据库原错全部串成一串"
+    say: "逐层打印 Caused by，把业务语境和数据库原错全部串成一串"
+    duration: 4.8
+    focus: { from: 209, to: 215 }
+
+  - id: s07a_16
+    text: "只测正常路径永远验不到错误链，这里引入数据库故障注入测试"
+    duration: 4.8
+    scene: card
+    card: { block: sub_test, focus: { from: 46, to: 55 } }
+
+  - id: s07a_17
+    text: "在当前测试专属临时库里直接 {DROP COLUMN email}，人为制造灾难"
+    say: "在当前测试专属临时库里直接 DROP COLUMN email，人为制造灾难"
+    duration: 4.8
+    scene: card
+    card: { block: sub_test, focus: { from: 49, to: 55 } }
+
+  - id: s07a_18
+    text: "用 {TEST_LOG=true} 跑一遍，JSON 日志里的 {Caused by} 链清晰可见"
+    say: "用 TEST_LOG 等于 true 跑一遍，JSON 日志里的 Caused by 链清晰可见"
+    duration: 5.2
+    scene: terminal
+    focus: { from: 205, to: 216 }
+    terminal:
+      lines:
+        - "$ TEST_LOG=true cargo test subscribe_fails_if_there_is_a_fatal_database_error -- --nocapture"
+        - "error.cause_chain: Failed to insert new subscriber in the database."
+        - "  Caused by: error returned from database: column \"email\" of relation \"subscriptions\" does not exist"
+        - "HTTP response to client: 500 Internal Server Error (zero SQL leaked)"
+      reveal: [0.2, 1.0, 2.0, 3.0]
+      highlight: 3
+      highlightAt: 3.6
+
+  - id: s07a_19
+    text: "客户端只看到安全 500，运维日志精确到哪张表少了哪一列"
+    duration: 4.6
+    focus: { from: 51, to: 58 }

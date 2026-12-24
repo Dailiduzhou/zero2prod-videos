@@ -1,0 +1,10 @@
+stage: 6
+slug: stage06-http-client-mock-and-tx
+title: 外部 HTTP 客户端、Wiremock、零停机迁移与 RAII 事务
+branch: stage-06-http-client-mock-and-tx
+source_commit: a3c11f1f569e14155d87ed02c0021e67d6ba7489
+source_doc: docs/stage-scripts/stage06-http-client-mock-and-tx.md
+output: output/stage06-http-client-mock-and-tx.mp4
+parts:
+- part6a-stage06-client
+- part6b-stage06-tx

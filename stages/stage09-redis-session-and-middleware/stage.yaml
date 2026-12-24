@@ -1,0 +1,9 @@
+stage: 9
+slug: stage09-redis-session-and-middleware
+title: Redis Session、中间件拆解、`ReqData` 与 `from_fn`
+branch: stage-09-redis-session-and-middleware
+source_commit: f2f76fdf0bdecc6f585f55871e46ac63c78f197f
+source_doc: docs/stage-scripts/stage09-redis-session-and-middleware.md
+output: output/stage09-redis-session-and-middleware.mp4
+parts:
+- part9-stage09-session

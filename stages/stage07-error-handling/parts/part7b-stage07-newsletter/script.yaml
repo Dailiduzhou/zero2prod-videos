@@ -1,0 +1,93 @@
+spec: { width: 1920, height: 1080, fps: 60 }
+code: { file: ./code/newsletters.rs, lang: rust }
+blocks:
+  nl_test: { file: ./code/newsletter_test.rs, lang: rust }
+
+style:
+  layout:
+    cardBox: [140, 13, 1140, 655]
+    cardX0: 200
+    cardFs: 22
+
+segments:
+  - id: s07b_01
+    text: "有了错误处理底座，马上推进第二条用户故事：群发 {POST /newsletters}"
+    say: "有了错误处理底座，马上推进第二条用户故事：群发 POST newsletters"
+    duration: 4.8
+    focus: { from: 15, to: 33 }
+    inline: "PublishError"
+
+  - id: s07b_02
+    text: "接收 JSON 标题与 HTML/纯文本双正文，先查全部已确认订阅者"
+    say: "接收 JSON 标题与 HTML 纯文本双正文，先查全部已确认订阅者"
+    duration: 4.6
+    focus: { from: 55, to: 61 }
+
+  - id: s07b_03
+    text: "注意查询返回了双层 {Result}：外层管查库，内层管单条邮箱解析"
+    say: "注意查询返回了双层 Result：外层管查库，内层管单条邮箱解析"
+    duration: 4.8
+    focus: { from: 90, to: 109 }
+    inline: "Vec<Result<ConfirmedSubscriber, anyhow::Error>>"
+
+  - id: s07b_04
+    text: "逐条发信时用 {with_context} 惰性拼错误，只有出错才分配字符串"
+    say: "逐条发信时用 with_context 惰性拼错误，只有出错才分配字符串"
+    duration: 4.8
+    focus: { from: 63, to: 75 }
+    inline: ".with_context"
+
+  - id: s07b_05
+    text: "如果库里混进了历史脏邮箱，绝不能让这一条拖垮整批群发"
+    duration: 4.6
+    focus: { from: 76, to: 83 }
+
+  - id: s07b_06
+    text: "而是用 {tracing::warn!} 打出 {error.cause_chain} 后安全跳过"
+    say: "而是用 tracing warn 打出 error cause chain 后安全跳过"
+    duration: 4.6
+    focus: { from: 77, to: 82 }
+    inline: "error.cause_chain = ?error"
+
+  - id: s07b_07
+    text: "再看群发集成测试里的精妙技巧：如何隔离前置准备的 Mock？"
+    say: "再看群发集成测试里的精妙技巧：如何隔离前置准备的 Mock？"
+    duration: 4.6
+    scene: card
+    card: { block: nl_test, focus: { from: 7, to: 18 } }
+
+  - id: s07b_08
+    text: "造测试用户时本身会发一封确认邮件，普通 {mount} 会一直残留"
+    say: "造测试用户时本身会发一封确认邮件，普通 mount 会一直残留"
+    duration: 4.8
+    scene: card
+    card: { block: nl_test, focus: { from: 86, to: 98 } }
+
+  - id: s07b_09
+    text: "用 {mount_as_scoped} 返回守卫 {_mock_guard}，辅助函数结束自动卸载"
+    say: "用 mount_as_scoped 返回守卫 mock_guard，辅助函数结束自动卸载"
+    duration: 5.0
+    scene: card
+    card: { block: nl_test, focus: { from: 90, to: 97 } }
+
+  - id: s07b_10
+    text: "于是外层才能精准断言：未确认发 {0} 封、已确认发 {1} 封"
+    duration: 4.6
+    scene: card
+    card: { block: nl_test, focus: { from: 31, to: 42 } }
+
+  - id: s07b_11
+    text: "但初版群发故意留了两颗雷：第一，裸奔无鉴权，谁都能调用"
+    duration: 4.6
+    focus: { from: 54, to: 60 }
+
+  - id: s07b_12
+    text: "第二，同步循环发信不幂等，发到一半超时重试就会重复骚扰"
+    duration: 4.8
+    focus: { from: 61, to: 75 }
+
+  - id: s07b_13
+    text: "它们正是 Stage 08 到 10 认证、Session 与幂等 Worker 要攻克的硬骨头"
+    say: "它们正是 Stage 08 到 10 认证、Session 与幂等 Worker 要攻克的硬骨头"
+    duration: 5.0
+    focus: { from: 1, to: 5 }
