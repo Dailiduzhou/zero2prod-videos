@@ -55,7 +55,7 @@ segments:
 
   - id: s10a_06
     text: "如果写朴素的「先 SELECT 查有没有，没有再 INSERT」，两个请求都会查到空"
-    say: "如果写朴素的先 SELECT 查有没有，没有再 INSERT，两个请求都会查到空"
+    say: "如果写朴素的先 select 查有没有，没有再 insert，两个请求都会查到空"
     duration: 5.2
     focus: { from: 115, to: 128 }
 
@@ -72,10 +72,10 @@ segments:
 
   - id: s10a_09
     text: "直接向幂等表执行 {INSERT ... ON CONFLICT DO NOTHING} 原子抢占主键"
-    say: "直接向幂等表执行 INSERT ON CONFLICT DO NOTHING 原子抢占主键"
+    say: "直接向幂等表执行 insert on conflict do nothing 原子抢占主键"
     duration: 5.2
     focus: { from: 116, to: 128 }
-    inline: "ON CONFLICT DO NOTHING"
+    inline: { text: "ON CONFLICT DO NOTHING", line: 124 }
 
   - id: s10a_10
     text: "先抢到的请求拿到写锁，{rows_affected()} 等于 1，带着事务继续执行业务"
@@ -88,15 +88,12 @@ segments:
     text: "同一毫秒到达的第二个请求不会报错，而是被 PostgreSQL 主键行锁稳稳挂起"
     say: "同一毫秒到达的第二个请求不会报错，而是被 PostgreSQL 主键行锁稳稳挂起"
     duration: 5.4
-    focus: { from: 100, to: 104 }
-    inline: "StartProcessing"
-
+    focus: { from: 106, to: 109 }
   - id: s10a_12
     text: "直到胜出者把最终响应快照写完并 {commit}，第二个请求才被唤醒"
     say: "直到胜出者把最终响应快照写完并 commit，第二个请求才被唤醒"
     duration: 5.0
-    focus: { from: 132, to: 137 }
-
+    focus: { from: 89, to: 96 }
   - id: s10a_13
     text: "它醒来看到冲突被忽略、影响行数为 0，立刻去查库取出已保存的响应"
     duration: 5.2
@@ -120,15 +117,14 @@ segments:
     say: "而胜出者收尾时调 save_response：先拆开 HttpResponse 的头部和字节体"
     duration: 5.2
     focus: { from: 54, to: 71 }
-    inline: "Transaction<'static, Postgres>"
+    inline: { text: "Transaction<'static, Postgres>", line: 55 }
 
   - id: s10a_17
     text: "再在同一个事务里 {UPDATE} 回填快照并最终 {commit}，绝不留半成品中间态"
-    say: "再在同一个事务里 UPDATE 回填快照并最终 commit，绝不留半成品中间态"
+    say: "再在同一个事务里 update 回填快照并最终 commit，绝不留半成品中间态"
     duration: 5.2
-    focus: { from: 74, to: 96 }
+    focus: { from: 78, to: 93 }
     inline: "transaction.commit().await?"
-
   - id: s10a_18
     text: "接着切到 {POST /admin/newsletters}，看「事务型发件箱」如何接棒"
     say: "接着切到 POST admin newsletters，看事务型发件箱如何接棒"
@@ -148,15 +144,13 @@ segments:
     say: "事务型发件箱的做法极稳：抢到事务后，先把期刊正文写进 newsletter_issues"
     duration: 5.2
     scene: card
-    card: { block: post, focus: { from: 59, to: 64 } }
-
+    card: { block: post, focus: { from: 84, to: 99 } }
   - id: s10a_21
     text: "紧接着用一条 {INSERT ... SELECT}，把所有已确认订阅者批量插进发件队列表"
-    say: "紧接着用一条 INSERT SELECT，把所有已确认订阅者批量插进发件队列表"
+    say: "紧接着用一条 insert select，把所有已确认订阅者批量插进发件队列表"
     duration: 5.2
     scene: card
-    card: { block: post, focus: { from: 64, to: 67 } }
-
+    card: { block: post, focus: { from: 109, to: 119 } }
   - id: s10a_22
     text: "幂等占位、写期刊、写发件队列、存响应快照，四步锁死在同一事务里原子提交"
     duration: 5.4
@@ -241,7 +235,7 @@ segments:
     say: "进入单次执行 try_execute_task：先尝试出队，没任务直接回 EmptyQueue"
     duration: 5.0
     focus: { from: 51, to: 58 }
-    inline: "ExecutionOutcome::EmptyQueue"
+    inline: { text: "ExecutionOutcome::EmptyQueue", line: 57 }
 
   - id: s10b_07
     text: "拿到任务立刻把期刊 ID 和目标邮箱录进 Span，每封邮件都有独立追踪链路"
@@ -263,20 +257,20 @@ segments:
 
   - id: s10b_10
     text: "靠 PostgreSQL 的并发队列利器：{FOR UPDATE SKIP LOCKED LIMIT 1}"
-    say: "靠 PostgreSQL 的并发队列利器：FOR UPDATE SKIP LOCKED LIMIT 1"
-    duration: 5.0
+    say: "靠 PostgreSQL 的并发队列利器：for update skip locked limit 1"
+    duration: 8.0
     focus: { from: 101, to: 112 }
-    inline: "SKIP LOCKED"
+    inline: { text: "SKIP LOCKED", line: 107 }
 
   - id: s10b_11
     text: "{FOR UPDATE} 给领到的第一行加上行级排他锁，不让别人动它"
-    say: "FOR UPDATE 给领到的第一行加上行级排他锁，不让别人动它"
+    say: "for update 给领到的第一行加上行级排他锁，不让别人动它"
     duration: 4.8
     focus: { from: 105, to: 109 }
 
   - id: s10b_12
     text: "关键在 {SKIP LOCKED}：其他 Worker 看到这行被锁了，直接跳过领下一行"
-    say: "关键在 SKIP LOCKED：其他 Worker 看到这行被锁了，直接跳过领下一行"
+    say: "关键在 skip locked：其他 Worker 看到这行被锁了，直接跳过领下一行"
     duration: 5.2
     focus: { from: 105, to: 109 }
 
@@ -295,7 +289,7 @@ segments:
     text: "等外层把邮件真正发完，才调 {delete_task} 在同一个事务里删行并 {commit}"
     say: "等外层把邮件真正发完，才调 delete_task 在同一个事务里删行并 commit"
     duration: 5.2
-    focus: { from: 126, to: 145 }
+    focus: { from: 130, to: 143 }
     inline: "transaction.commit().await?"
 
   - id: s10b_16
@@ -332,7 +326,7 @@ segments:
   - id: s10b_21
     text: "至此十个阶段全线收口：42 个测试全绿，CI 补齐覆盖率与供应链安全审计"
     say: "至此十个阶段全线收口：42 个测试全绿，CI 补齐覆盖率与供应链安全审计"
-    duration: 5.2
+    duration: 6.5
     scene: terminal
     focus: { from: 15, to: 34 }
     terminal:

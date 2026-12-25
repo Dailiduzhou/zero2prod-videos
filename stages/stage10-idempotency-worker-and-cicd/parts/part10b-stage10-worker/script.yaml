@@ -43,7 +43,7 @@ segments:
     say: "进入单次执行 try_execute_task：先尝试出队，没任务直接回 EmptyQueue"
     duration: 5.0
     focus: { from: 51, to: 58 }
-    inline: "ExecutionOutcome::EmptyQueue"
+    inline: { text: "ExecutionOutcome::EmptyQueue", line: 57 }
 
   - id: s10b_07
     text: "拿到任务立刻把期刊 ID 和目标邮箱录进 Span，每封邮件都有独立追踪链路"
@@ -65,20 +65,20 @@ segments:
 
   - id: s10b_10
     text: "靠 PostgreSQL 的并发队列利器：{FOR UPDATE SKIP LOCKED LIMIT 1}"
-    say: "靠 PostgreSQL 的并发队列利器：FOR UPDATE SKIP LOCKED LIMIT 1"
-    duration: 5.0
+    say: "靠 PostgreSQL 的并发队列利器：for update skip locked limit 1"
+    duration: 8.0
     focus: { from: 101, to: 112 }
-    inline: "SKIP LOCKED"
+    inline: { text: "SKIP LOCKED", line: 107 }
 
   - id: s10b_11
     text: "{FOR UPDATE} 给领到的第一行加上行级排他锁，不让别人动它"
-    say: "FOR UPDATE 给领到的第一行加上行级排他锁，不让别人动它"
+    say: "for update 给领到的第一行加上行级排他锁，不让别人动它"
     duration: 4.8
     focus: { from: 105, to: 109 }
 
   - id: s10b_12
     text: "关键在 {SKIP LOCKED}：其他 Worker 看到这行被锁了，直接跳过领下一行"
-    say: "关键在 SKIP LOCKED：其他 Worker 看到这行被锁了，直接跳过领下一行"
+    say: "关键在 skip locked：其他 Worker 看到这行被锁了，直接跳过领下一行"
     duration: 5.2
     focus: { from: 105, to: 109 }
 
@@ -97,7 +97,7 @@ segments:
     text: "等外层把邮件真正发完，才调 {delete_task} 在同一个事务里删行并 {commit}"
     say: "等外层把邮件真正发完，才调 delete_task 在同一个事务里删行并 commit"
     duration: 5.2
-    focus: { from: 126, to: 145 }
+    focus: { from: 130, to: 143 }
     inline: "transaction.commit().await?"
 
   - id: s10b_16
@@ -134,7 +134,7 @@ segments:
   - id: s10b_21
     text: "至此十个阶段全线收口：42 个测试全绿，CI 补齐覆盖率与供应链安全审计"
     say: "至此十个阶段全线收口：42 个测试全绿，CI 补齐覆盖率与供应链安全审计"
-    duration: 5.2
+    duration: 6.5
     scene: terminal
     focus: { from: 15, to: 34 }
     terminal:
