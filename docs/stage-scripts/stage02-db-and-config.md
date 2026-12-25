@@ -33,7 +33,7 @@ segments:
     text: "进入第二阶段，落地订阅接口 {POST /subscriptions}"
     say: "进入第二阶段，落地订阅接口 POST subscriptions"
     duration: 4.2
-    focus: { from: 8, to: 12 }
+    focus: { from: 7, to: 12 }
 
   - id: s02_02
     text: "给 {FormData} 派生 {Deserialize}，由 {serde} 编译期生成解析代码"
@@ -81,7 +81,11 @@ segments:
     text: "测试侧用了表格驱动测试，把三组缺参载荷集中循环断言"
     duration: 4.4
     scene: card
-    card: { block: sub_test, focus: { from: 38, to: 60 } }
+    card:
+      block: sub_test
+      focus:
+        - { at: 0.0, from: 35, to: 44 }
+        - { at: 2.0, from: 45, to: 59 }
 
   - id: s02_08
     text: "回到主逻辑，持久化核心是 {sqlx::query!} 编译期宏"
@@ -90,7 +94,7 @@ segments:
     focus:
       - { at: 0.0, from: 19, to: 19 }
       - { at: 1.0, from: 19, to: 28 }
-    inline: "sqlx::query!"
+    inline: { text: "sqlx::query!", line: 19 }
 
   - id: s02_09
     text: "如果把表名 {subscriptions} 拼错少个 {s}，不用运行直接编译报错"
@@ -149,10 +153,10 @@ segments:
 
   - id: s02_16
     text: "所以每次 {spawn_app} 都用 {Uuid::new_v4()} 现建独立临时库"
-    say: "所以每次 spawn_app 都用 UUID v4 现建独立临时库"
+    say: "所以每次 spawn_app 都用 UUID v 四 现建独立临时库"
     duration: 4.6
     scene: card
-    card: { block: helpers, focus: { from: 38, to: 55 } }
+    card: { block: helpers, focus: { from: 16, to: 25 } }
 
   - id: s02_17
     text: "建完立刻跑全量迁移，连续跑两遍 {cargo test} 依然全绿"

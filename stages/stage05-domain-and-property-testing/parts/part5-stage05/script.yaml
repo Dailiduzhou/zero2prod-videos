@@ -77,7 +77,7 @@ segments:
 
   - id: s05_10
     text: "长度上限 256 不用 {s.len()}，因为那算的是 UTF-8 字节数"
-    say: "长度上限 256 不用 s dot len，因为那算的是 UTF 8 字节数"
+    say: "长度上限 256 不用 s dot len，因为那算的是 UTF 八 字节数"
     duration: 4.8
     focus: { from: 15, to: 16 }
     inline: "s.graphemes(true).count()"
@@ -93,7 +93,7 @@ segments:
     say: "再挡掉 9 个注入和路径特殊字符，全过才返回 Ok Self s"
     duration: 4.8
     focus: { from: 17, to: 24 }
-    inline: "forbidden_characters"
+    inline: { text: "forbidden_characters", line: 17 }
 
   - id: s05_13
     text: "对外实现 {AsRef<str>} 暴露只读借用，方便传参又不交修改权"
@@ -145,8 +145,7 @@ segments:
     text: "一旦撞出反例，框架还会自动缩减到最小失败输入，专门抓盲区 Bug"
     duration: 5.0
     scene: card
-    card: { block: new_sub, focus: { from: 5, to: 11 } }
-
+    card: { block: email, focus: { from: 63, to: 75 } }
   - id: s05_21
     text: "看边界收口：HTTP 入口用 {TryFrom} 提前解析，失败直接返回 {400}"
     say: "看边界收口：HTTP 入口用 TryFrom 提前解析，失败直接返回 400"

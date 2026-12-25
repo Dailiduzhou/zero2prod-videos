@@ -59,7 +59,7 @@ segments:
   - id: s04_04
     text: "刚才 JSON 里每个区间都自带 {START/END}、耗时毫秒数和同一条 {request_id}"
     say: "刚才 JSON 里每个区间都自带 START END、耗时毫秒数和同一条 request id"
-    duration: 5.2
+    duration: 7.0
     focus: { from: 18, to: 25 }
 
   - id: s04_05
@@ -80,7 +80,7 @@ segments:
     say: "进入 subscribe 时，养成先全 skip 再白名单挑字段的安全习惯"
     duration: 4.8
     focus: { from: 18, to: 25 }
-    inline: "skip(form, pool)"
+    inline: { text: "skip(form, pool)", line: 20 }
 
   - id: s04_08
     text: "用 {%} 走 {Display} 格式化，只记录业务需要的姓名和邮箱"
@@ -168,7 +168,7 @@ segments:
   - id: s04_20
     text: "日常 {cargo test} 干干净净；要查单条失败用例，加 {TEST_LOG=true} 秒切 {stdout}"
     say: "日常 cargo test 干干净净；要查单条失败用例，加 TEST_LOG 等于 true 秒切 stdout"
-    duration: 5.2
+    duration: 7.0
     scene: terminal
     focus: { from: 18, to: 56 }
     terminal:

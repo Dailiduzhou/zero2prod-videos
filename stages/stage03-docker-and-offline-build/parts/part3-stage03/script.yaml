@@ -37,9 +37,8 @@ segments:
     text: "所以端口号用 {serde-aux} 兼容数字和字符串两种形式"
     say: "所以端口号用 serde-aux 兼容数字和字符串两种形式"
     duration: 4.6
-    focus: { from: 21, to: 22 }
-    inline: "deserialize_number_from_string"
-
+    focus: { from: 20, to: 22 }
+    inline: { text: "deserialize_number_from_string", line: 21 }
   - id: s03_05
     text: "重点看数据库密码：为什么绝不能直接用普通 {String}？"
     say: "重点看数据库密码：为什么绝不能直接用普通 String？"
@@ -130,7 +129,7 @@ segments:
   - id: s03_19
     text: "例如传入 {APP_APPLICATION__PORT=9000}，无需重编镜像几秒就能覆盖端口"
     say: "例如传入 APP_APPLICATION 双下划线 PORT 等于 9000，无需重编镜像几秒就能覆盖端口"
-    duration: 5.2
+    duration: 7.0
     focus: { from: 88, to: 91 }
 
   - id: s03_20
