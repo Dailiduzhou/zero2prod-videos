@@ -194,7 +194,7 @@ segments:
     say: "邮件发得出去了，但给存量表加非空 status 列不能一步到位"
     duration: 4.8
     scene: terminal
-    focus: { from: 1, to: 10 }
+    focus: { from: 123, to: 128 }
     terminal:
       lines:
         - "# 渐进式零停机迁移（3 个独立 migration 文件）"
@@ -204,10 +204,9 @@ segments:
       reveal: [0.2, 0.9, 1.8, 2.7]
       highlight: 3
       highlightAt: 3.3
-
   - id: s06b_02
     text: "先加可空列兼容老容器，再事务回填并收紧 {NOT NULL}"
-    say: "先加可空列兼容老容器，再事务回填并收紧 NOT NULL"
+    say: "先加可空列兼容老容器，再事务回填并收紧 not null"
     duration: 4.6
     focus: { from: 38, to: 43 }
 
@@ -216,7 +215,7 @@ segments:
     say: "再看注入参数：base_url 用 ApplicationBaseUrl Newtype 包装"
     duration: 4.8
     focus: { from: 38, to: 43 }
-    inline: "ApplicationBaseUrl"
+    inline: { text: "ApplicationBaseUrl", line: 42 }
 
   - id: s06b_04
     text: "因为 {actix-web} 按类型索引全局数据，裸 {String} 容易互相覆盖"
@@ -259,7 +258,7 @@ segments:
     say: "特别注意：是先提交事务，再调用 send_confirmation_email"
     duration: 4.6
     focus: { from: 65, to: 75 }
-    inline: "send_confirmation_email"
+    inline: { text: "send_confirmation_email", line: 65 }
 
   - id: s06b_11
     text: "绝不能把慢速外部 HTTP 请求包进数据库事务，否则会锁死连接池"
@@ -272,7 +271,7 @@ segments:
     say: "往下看底层写入：入参从连接池换成可变 Transaction 引用"
     duration: 4.6
     focus: { from: 118, to: 135 }
-    inline: "Transaction<'_, Postgres>"
+    inline: { text: "Transaction<'_, Postgres>", line: 119 }
 
   - id: s06b_13
     text: "初始状态写死为 {pending_confirmation}，等用户点链接再转正"

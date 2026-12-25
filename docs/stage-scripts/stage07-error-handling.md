@@ -62,14 +62,14 @@ segments:
     say: "再覆写 Debug，把日志输出统一交给 error_chain_fmt"
     duration: 4.6
     focus: { from: 44, to: 49 }
-    inline: "error_chain_fmt(self, f)"
+    inline: { text: "error_chain_fmt(self, f)", line: 47 }
 
   - id: s07a_07
     text: "并实现 {ResponseError}，在编译期用 {match} 精确映射 {400} 和 {500}"
     say: "并实现 ResponseError，在编译期用 match 精确映射 400 和 500"
     duration: 4.8
     focus: { from: 51, to: 58 }
-    inline: "ResponseError"
+    inline: { text: "ResponseError", line: 51 }
 
   - id: s07a_08
     text: "效果立竿见影：路由签名升级为 {Result<HttpResponse, SubscribeError>}"
@@ -91,7 +91,7 @@ segments:
     say: "每一步用 dot context 附加上下文，类似 Go 的 fmt Errorf 包装"
     duration: 5.0
     focus: { from: 76, to: 90 }
-    inline: ".context("
+    inline: { text: ".context(", line: 79 }
 
   - id: s07a_11
     text: "往下滑动揭秘底层：{thiserror} 并没有施展什么黑魔法"
@@ -110,8 +110,7 @@ segments:
     text: "返回 {Some(&self.0)}，把底层 {sqlx::Error} 挂成它的上一级原因"
     say: "返回 Some self dot 0，把底层 sqlx Error 挂成它的上一级原因"
     duration: 4.8
-    focus: { from: 183, to: 202 }
-
+    focus: { from: 181, to: 187 }
   - id: s07a_14
     text: "再看 {error_chain_fmt}：不过是一个顺着 {source()} 爬链表的循环"
     say: "再看 error_chain_fmt：不过是一个顺着 source 爬链表的循环"
@@ -133,7 +132,7 @@ segments:
 
   - id: s07a_17
     text: "在当前测试专属临时库里直接 {DROP COLUMN email}，人为制造灾难"
-    say: "在当前测试专属临时库里直接 DROP COLUMN email，人为制造灾难"
+    say: "在当前测试专属临时库里直接 drop column email，人为制造灾难"
     duration: 4.8
     scene: card
     card: { block: sub_test, focus: { from: 49, to: 55 } }
@@ -186,7 +185,7 @@ segments:
     say: "有了错误处理底座，马上推进第二条用户故事：群发 POST newsletters"
     duration: 4.8
     focus: { from: 15, to: 33 }
-    inline: "PublishError"
+    inline: { text: "PublishError", line: 30 }
 
   - id: s07b_02
     text: "接收 JSON 标题与 HTML/纯文本双正文，先查全部已确认订阅者"

@@ -15,7 +15,7 @@ segments:
     say: "有了错误处理底座，马上推进第二条用户故事：群发 POST newsletters"
     duration: 4.8
     focus: { from: 15, to: 33 }
-    inline: "PublishError"
+    inline: { text: "PublishError", line: 30 }
 
   - id: s07b_02
     text: "接收 JSON 标题与 HTML/纯文本双正文，先查全部已确认订阅者"
