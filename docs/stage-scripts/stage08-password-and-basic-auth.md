@@ -53,7 +53,7 @@ segments:
     text: "仅凭 2 毫秒和 82 毫秒的耗时差，攻击者不用破密码就能枚举全站账号"
     duration: 5.0
     focus: { from: 53, to: 66 }
-    inline: "expected_password_hash"
+    inline: { text: "expected_password_hash", line: 54 }
 
   - id: s08_04
     text: "所以开头先备好一条假的 {Dummy Hash}：哪怕查不到用户，也照样算满一遍"
@@ -70,8 +70,8 @@ segments:
 
   - id: s08_06
     text: "接着聊密码存库：为什么不能用 AES 对称加密，也不能用 MD5 或 SHA-256？"
-    say: "接着聊密码存库：为什么不能用 AES 对称加密，也不能用 MD5 或 SHA 256？"
-    duration: 5.4
+    say: "接着聊密码存库：为什么不能用 AES 对称加密，也不能用 MD5 或 SHA 二五六？"
+    duration: 6.5
     focus: { from: 54, to: 59 }
 
   - id: s08_07
@@ -82,19 +82,19 @@ segments:
 
   - id: s08_08
     text: "而 MD5 和 SHA-256 的设计目标是「算得越快越好」，恰恰是密码存储大敌"
-    say: "而 MD5 和 SHA 256 的设计目标是算得越快越好，恰恰是密码存储大敌"
+    say: "而 MD5 和 SHA 二五六的设计目标是算得越快越好，恰恰是密码存储大敌"
     duration: 5.2
     focus: { from: 54, to: 59 }
 
   - id: s08_09
     text: "现代 GPU 每秒能算几十亿次 SHA-256，不加随机盐还能直接撞彩虹表"
-    say: "现代 GPU 每秒能算几十亿次 SHA 256，不加随机盐还能直接撞彩虹表"
+    say: "现代 GPU 每秒能算几十亿次 SHA 二五六，不加随机盐还能直接撞彩虹表"
     duration: 5.2
     focus: { from: 54, to: 59 }
 
   - id: s08_10
     text: "密码哈希需要刻意变慢——我们选用密码哈希竞赛冠军算法 {Argon2id}"
-    say: "密码哈希需要刻意变慢，我们选用密码哈希竞赛冠军算法 Argon2id"
+    say: "密码哈希需要刻意变慢，我们选用密码哈希竞赛冠军算法 Argon 二 ID"
     duration: 5.0
     focus: { from: 54, to: 59 }
     inline: "$argon2id$v=19$m=15000,t=2,p=1$"
@@ -129,15 +129,15 @@ segments:
 
   - id: s08_14
     text: "但也因为 Argon2 刻意耗时几十毫秒，绝不能直接跑在 Tokio 异步线程里"
-    say: "但也因为 Argon2 刻意耗时几十毫秒，绝不能直接跑在 Tokio 异步线程里"
+    say: "但也因为 Argon 二 刻意耗时几十毫秒，绝不能直接跑在 Tokio 异步线程里"
     duration: 5.0
     focus: { from: 68, to: 73 }
-    inline: "spawn_blocking_with_tracing"
+    inline: { text: "spawn_blocking_with_tracing", line: 69 }
 
   - id: s08_15
     text: "异步工作线程数量有限，一旦被 CPU 计算霸占，其他并发请求全会排队雪崩"
     say: "异步工作线程数量有限，一旦被 CPU 计算霸占，其他并发请求全会排队雪崩"
-    duration: 5.2
+    duration: 6.5
     focus: { from: 68, to: 73 }
 
   - id: s08_16
@@ -156,7 +156,7 @@ segments:
 
   - id: s08_18
     text: "回到校验函数：解析 {PHC} 字符串，交给 {Argon2} 完成恒定时间比对"
-    say: "回到校验函数：解析 PHC 字符串，交给 Argon2 完成恒定时间比对"
+    say: "回到校验函数：解析 PHC 字符串，交给 Argon 二 完成恒定时间比对"
     duration: 5.0
     focus: { from: 84, to: 98 }
     inline: "Argon2::default()"
@@ -170,7 +170,7 @@ segments:
 
   - id: s08_20
     text: "拆分账号密码必须用 {splitn(2, ':')}，防止密码本身带冒号被误切"
-    say: "拆分账号密码必须用 splitn 2 冒号，防止密码本身带冒号被误切"
+    say: "拆分账号密码必须用 splitn 二 冒号，防止密码本身带冒号被误切"
     duration: 5.0
     scene: card
     card: { block: newsletters, focus: { from: 132, to: 147 } }

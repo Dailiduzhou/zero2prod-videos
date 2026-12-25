@@ -32,7 +32,7 @@ style:
 segments:
   - id: s09_01
     text: "第九阶段接入 Redis 7，把后台升级为完整的浏览器会话与鉴权中间件"
-    say: "第九阶段接入 Redis 7，把后台升级为完整的浏览器会话与鉴权中间件"
+    say: "第九阶段接入 Redis 七，把后台升级为完整的浏览器会话与鉴权中间件"
     duration: 4.8
     focus: { from: 1, to: 11 }
 
@@ -55,8 +55,7 @@ segments:
     say: "为避免到处手写裸字符串 Key，用 TypedSession 封装成强类型提取器"
     duration: 4.8
     scene: card
-    card: { block: session, focus: { from: 12, to: 46 } }
-
+    card: { block: session, focus: { from: 11, to: 25 } }
   - id: s09_05
     text: "登录成功后立刻调 {session.renew()} 换发新 ID，防御会话固定攻击"
     say: "登录成功后立刻调 session renew 换发新 ID，防御会话固定攻击"
@@ -127,10 +126,16 @@ segments:
     duration: 4.8
     focus: { from: 41, to: 41 }
 
-  - id: s09_16
-    text: "如果查到 {Some(user_id)}，把它包成 {UserId} 塞进 {req.extensions_mut()} 再调 {next.call}"
-    say: "如果查到 Some user_id，把它包成 UserId 塞进 req extensions_mut 再调 next call"
-    duration: 5.4
+  - id: s09_16a
+    text: "如果查到 {Some(user_id)}，把它包成 {UserId}"
+    say: "如果查到 Some user_id，把它包成 UserId"
+    duration: 2.8
+    focus: { from: 42, to: 46 }
+
+  - id: s09_16b
+    text: "塞进 {req.extensions_mut()}，再调 {next.call}"
+    say: "塞进 req extensions_mut，再调 next call"
+    duration: 2.8
     focus: { from: 42, to: 46 }
     inline: "req.extensions_mut().insert"
 
@@ -139,7 +144,7 @@ segments:
     say: "如果查不到，返回 InternalError from_response：浏览器收到 303，日志留住原因"
     duration: 5.2
     focus: { from: 47, to: 52 }
-    inline: "see_other"
+    inline: { text: "see_other", line: 48 }
 
   - id: s09_18
     text: "下游路由怎么消费它？看 {admin_dashboard}：参数直接声明 {web::ReqData<UserId>}"
