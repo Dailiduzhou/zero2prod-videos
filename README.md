@@ -98,7 +98,7 @@ uv run python "$FFMPEG_SKILL_DIR/scripts/sequence.py" \
 
 # 5. 混音
 uv run python "$FFMPEG_SKILL_DIR/scripts/audio.py" \
-  "$PROJ/out.mp4" --music "$PROJ/build/tts/timeline.wav" \
+  "$PROJ/out.mp4" --replace "$PROJ/build/tts/timeline.wav" \
   -o "$PROJ/out_audio.mp4"
 ```
 

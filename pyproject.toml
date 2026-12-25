@@ -12,3 +12,8 @@ zv = "zero2prod_videos.cli:main"
 
 [tool.uv]
 package = true
+
+[dependency-groups]
+dev = [
+    "faster-whisper>=1.2.1",
+]
